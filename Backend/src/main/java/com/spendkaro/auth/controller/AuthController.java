@@ -1,8 +1,6 @@
 package com.spendkaro.auth.controller;
 
-import com.spendkaro.auth.dto.EmailVerificationRequest;
-import com.spendkaro.auth.dto.EmailVerificationResponse;
-import com.spendkaro.auth.dto.ResendOtpRequest;
+import com.spendkaro.auth.dto.*;
 import com.spendkaro.auth.service.AuthService;
 import com.spendkaro.common.dto.ApiResponse;
 import com.spendkaro.common.service.EmailService;
@@ -58,6 +56,12 @@ public class AuthController {
         Map<String, String> map = authService.resendOtp(request);
         emailService.sendResendOtpMail(request.email(), map.get("fullName"), map.get("otp"), request.type());
         return ResponseEntity.ok(ResponseUtil.success("Otp resent successfully"));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
+        AuthResponse response = authService.login(request);
+        return ResponseEntity.ok(ResponseUtil.success("User logged in successfully", response));
     }
 
 }
