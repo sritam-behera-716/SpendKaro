@@ -1,7 +1,8 @@
 package com.spendkaro.common.exception;
 
 import com.spendkaro.common.dto.ApiResponse;
-import com.spendkaro.common.exception.user.EmailAlreadyExistsException;
+import com.spendkaro.common.exception.resource.ResourceConflictException;
+import com.spendkaro.common.exception.resource.ResourceNotFoundException;
 import com.spendkaro.common.util.ResponseUtil;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -36,9 +37,16 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(ResponseUtil.error("Validation failed", errors));
     }
 
-    // Handle email already exists
-    @ExceptionHandler(EmailAlreadyExistsException.class)
-    public ResponseEntity<ApiResponse<Void>> handleEmailAlreadyExists(EmailAlreadyExistsException e) {
+    // Handle resource conflict
+    @ExceptionHandler(ResourceConflictException.class)
+    public ResponseEntity<ApiResponse<Void>> handleEmailAlreadyExists(ResourceConflictException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(ResponseUtil.error(e.getMessage()));
     }
+
+    // Handle resource not found
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> handleResourceNotFound(ResourceNotFoundException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ResponseUtil.error(e.getMessage()));
+    }
+
 }
