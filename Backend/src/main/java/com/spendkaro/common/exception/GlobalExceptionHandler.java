@@ -2,9 +2,11 @@ package com.spendkaro.common.exception;
 
 import com.spendkaro.common.dto.ApiResponse;
 import com.spendkaro.common.exception.otp.InvalidOtpException;
+import com.spendkaro.common.exception.otp.MaxAttemptReachedException;
 import com.spendkaro.common.exception.otp.OtpExpiredException;
 import com.spendkaro.common.exception.resource.ResourceConflictException;
 import com.spendkaro.common.exception.resource.ResourceNotFoundException;
+import com.spendkaro.common.exception.user.EmailAlreadyVerifiedException;
 import com.spendkaro.common.util.ResponseUtil;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -60,6 +62,18 @@ public class GlobalExceptionHandler {
     // Handle invalid otp exception
     @ExceptionHandler(InvalidOtpException.class)
     public ResponseEntity<ApiResponse<Void>> handleInvalidOtpException(InvalidOtpException e) {
+        return ResponseEntity.badRequest().body(ResponseUtil.error(e.getMessage()));
+    }
+
+    // Handle users email already verified
+    @ExceptionHandler(EmailAlreadyVerifiedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleEmailVerifiedException(EmailAlreadyVerifiedException e) {
+        return ResponseEntity.badRequest().body(ResponseUtil.error(e.getMessage()));
+    }
+
+    // Handle maximum attempt reached
+    @ExceptionHandler(MaxAttemptReachedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMaxAttemptReachedException(InvalidOtpException e) {
         return ResponseEntity.badRequest().body(ResponseUtil.error(e.getMessage()));
     }
 

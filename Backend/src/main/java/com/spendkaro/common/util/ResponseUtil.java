@@ -12,6 +12,10 @@ public class ResponseUtil {
         return new ApiResponse<>(true, message, data, Instant.now());
     }
 
+    public static <T> ApiResponse<T> success(String message) {
+        return new ApiResponse<>(true, message, null, Instant.now());
+    }
+
     public static <T> ApiResponse<T> error(String message) {
         return new ApiResponse<>(false, message, null, Instant.now());
     }
