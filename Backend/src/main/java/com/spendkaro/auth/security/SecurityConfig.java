@@ -23,7 +23,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth ->
                         auth.requestMatchers("/").permitAll()
-                                .requestMatchers("/auth/register").permitAll()
+                                .requestMatchers("/auth/register", "/auth/verify-email").permitAll()
                                 .anyRequest().authenticated()
                 );
         return http.build();
