@@ -1,8 +1,7 @@
 package com.spendkaro.auth.service;
 
-import com.spendkaro.auth.dto.EmailVerificationRequest;
-import com.spendkaro.auth.dto.EmailVerificationResponse;
-import com.spendkaro.auth.dto.ResendOtpRequest;
+import com.spendkaro.auth.dto.*;
+import com.spendkaro.auth.security.JwtService;
 import com.spendkaro.common.exception.otp.InvalidOtpException;
 import com.spendkaro.common.exception.otp.MaxAttemptReachedException;
 import com.spendkaro.common.exception.otp.OtpExpiredException;
@@ -16,6 +15,9 @@ import com.spendkaro.user.entity.User;
 import com.spendkaro.user.mapper.UserMapper;
 import com.spendkaro.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +34,8 @@ public class AuthService {
     private final OtpRepository otpRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserMapper userMapper;
+    private final AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
 
     @Transactional
     public EmailVerificationResponse verifyUserEmail(EmailVerificationRequest request) {
@@ -80,5 +84,11 @@ public class AuthService {
         otpRepository.save(otp);
 
         return Map.of("otp", newOtp, "fullName", user.getFullName());
+    }
+
+    public AuthResponse login(LoginRequest request) {
+        Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(request.email(), request.passwordHash()));
+        String token = jwtService.generateToken(authentication.getName());
+        return new AuthResponse(token, "Bearer", jwtService.getExpirationSeconds());
     }
 }
