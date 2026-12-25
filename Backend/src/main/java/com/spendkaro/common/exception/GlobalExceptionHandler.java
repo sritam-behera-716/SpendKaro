@@ -1,6 +1,8 @@
 package com.spendkaro.common.exception;
 
 import com.spendkaro.common.dto.ApiResponse;
+import com.spendkaro.common.exception.otp.InvalidOtpException;
+import com.spendkaro.common.exception.otp.OtpExpiredException;
 import com.spendkaro.common.exception.resource.ResourceConflictException;
 import com.spendkaro.common.exception.resource.ResourceNotFoundException;
 import com.spendkaro.common.util.ResponseUtil;
@@ -47,6 +49,18 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiResponse<Void>> handleResourceNotFound(ResourceNotFoundException e) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ResponseUtil.error(e.getMessage()));
+    }
+
+    // Handle otp expired
+    @ExceptionHandler(OtpExpiredException.class)
+    public ResponseEntity<ApiResponse<Void>> handleOtpExpired(OtpExpiredException e) {
+        return ResponseEntity.badRequest().body(ResponseUtil.error(e.getMessage()));
+    }
+
+    // Handle invalid otp exception
+    @ExceptionHandler(InvalidOtpException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInvalidOtpException(InvalidOtpException e) {
+        return ResponseEntity.badRequest().body(ResponseUtil.error(e.getMessage()));
     }
 
 }

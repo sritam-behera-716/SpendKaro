@@ -1,5 +1,8 @@
 package com.spendkaro.auth.controller;
 
+import com.spendkaro.auth.dto.EmailVerificationRequest;
+import com.spendkaro.auth.dto.EmailVerificationResponse;
+import com.spendkaro.auth.service.AuthService;
 import com.spendkaro.common.dto.ApiResponse;
 import com.spendkaro.common.service.EmailService;
 import com.spendkaro.common.util.OtpUtil;
@@ -27,6 +30,7 @@ public class AuthController {
     private final UserService userService;
     private final OtpService otpService;
     private final EmailService emailService;
+    private final AuthService authService;
 
     @PostMapping("/register")
     public ResponseEntity<ApiResponse<UserResponse>> register(@Valid @RequestBody RegisterRequest request) {
@@ -38,6 +42,12 @@ public class AuthController {
 
         emailService.sendEmailVerificationMail(request.email(), request.fullName(), otp);
         return ResponseEntity.status(HttpStatus.CREATED).body(ResponseUtil.success("User registered successfully", response));
+    }
+
+    @PostMapping("/verify-email")
+    public ResponseEntity<ApiResponse<UserResponse>> verifyEmail(@Valid @RequestBody EmailVerificationRequest request) {
+        EmailVerificationResponse response = authService.verifyUserEmail(request);
+        return ResponseEntity.ok().body(ResponseUtil.success(response.message(), response.user()));
     }
 
 }
