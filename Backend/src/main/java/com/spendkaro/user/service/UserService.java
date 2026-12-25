@@ -1,6 +1,6 @@
 package com.spendkaro.user.service;
 
-import com.spendkaro.common.exception.user.EmailAlreadyExistsException;
+import com.spendkaro.common.exception.resource.ResourceConflictException;
 import com.spendkaro.user.dto.RegisterRequest;
 import com.spendkaro.user.dto.UserResponse;
 import com.spendkaro.user.entity.User;
@@ -20,7 +20,7 @@ public class UserService {
 
     public UserResponse createUser(RegisterRequest request) {
         if (userRepository.existsByEmail(request.email())) {
-            throw new EmailAlreadyExistsException("Users email already exists");
+            throw new ResourceConflictException("Users email already exists");
         }
 
         User user = userMapper.toEntity(request);
