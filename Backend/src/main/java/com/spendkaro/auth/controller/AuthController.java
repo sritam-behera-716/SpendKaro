@@ -2,6 +2,7 @@ package com.spendkaro.auth.controller;
 
 import com.spendkaro.auth.dto.EmailVerificationRequest;
 import com.spendkaro.auth.dto.EmailVerificationResponse;
+import com.spendkaro.auth.dto.ResendOtpRequest;
 import com.spendkaro.auth.service.AuthService;
 import com.spendkaro.common.dto.ApiResponse;
 import com.spendkaro.common.service.EmailService;
@@ -21,6 +22,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/auth")
@@ -48,6 +51,13 @@ public class AuthController {
     public ResponseEntity<ApiResponse<UserResponse>> verifyEmail(@Valid @RequestBody EmailVerificationRequest request) {
         EmailVerificationResponse response = authService.verifyUserEmail(request);
         return ResponseEntity.ok().body(ResponseUtil.success(response.message(), response.user()));
+    }
+
+    @PostMapping("/resend-otp")
+    public ResponseEntity<ApiResponse<String>> resendOtp(@Valid @RequestBody ResendOtpRequest request) {
+        Map<String, String> map = authService.resendOtp(request);
+        emailService.sendResendOtpMail(request.email(), map.get("fullName"), map.get("otp"), request.type());
+        return ResponseEntity.ok(ResponseUtil.success("Otp resent successfully"));
     }
 
 }

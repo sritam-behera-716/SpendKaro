@@ -3,6 +3,7 @@ package com.spendkaro.common.service;
 import com.google.auth.oauth2.AccessToken;
 import com.google.auth.oauth2.UserCredentials;
 import com.spendkaro.common.exception.email.EmailSendException;
+import com.spendkaro.otp.entity.OtpType;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -81,17 +82,43 @@ public class EmailService {
     }
 
     @Async("taskExecutor")
-    public void sendEmailVerificationMail(String email, String username, String otp) {
+    public void sendEmailVerificationMail(String email, String fullName, String otp) {
         Context context = new Context();
 
-        context.setVariable("username", username);
+        context.setVariable("username", fullName);
         context.setVariable("otp", otp);
         context.setVariable("expiryMinutes", 5);
 
         String htmlContent = templateEngine.process("otp-verification", context);
 
         String subject = "Verify Your Email - " + appName;
-        String text = "Hello " + username + ", your verification OTP is: " + otp + ". It expires in 5 minutes.";
+        String text = "Hello " + fullName + ", your verification OTP is: " + otp + ". It expires in 5 minutes.";
+
+        sendEmail(email, subject, text, htmlContent);
+    }
+
+    @Async("taskExecutor")
+    public void sendResendOtpMail(String email, String fullName, String otp, OtpType type) {
+        String purpose = switch (type) {
+            case EMAIL_VERIFICATION -> "Email verification";
+            case PASSWORD_RESET -> "Password reset";
+        };
+
+        Context context = new Context();
+
+        context.setVariable("username", fullName);
+        context.setVariable("otp", otp);
+        context.setVariable("expiryMinutes", 5);
+        context.setVariable("purpose", purpose);
+
+        String htmlContent = templateEngine.process("resend-otp-verification", context);
+
+        String subject = switch (type) {
+            case EMAIL_VERIFICATION -> "Verify Your Email - " + appName;
+            case PASSWORD_RESET -> "Password Reset OTP - " + appName;
+        };
+
+        String text = "Hello " + fullName + ", your " + purpose.toLowerCase() + " OTP is: " + otp + ". It expires in 5 minutes.";
 
         sendEmail(email, subject, text, htmlContent);
     }

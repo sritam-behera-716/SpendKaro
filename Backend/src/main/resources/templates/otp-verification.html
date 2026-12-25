@@ -5,26 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Verify your SpendKaro email</title>
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
-            padding: 32px 16px;
+            padding: 16px;
             background-color: #f4f6f8;
             font-family: Arial, Helvetica, sans-serif;
             color: #1f2937;
+            -webkit-text-size-adjust: 100%;
         }
 
-        .card {
+        article {
+            width: 100%;
             max-width: 560px;
             margin: 0 auto;
             background-color: #ffffff;
             border: 1px solid #e5e7eb;
             border-radius: 8px;
             overflow: hidden;
+            text-align: left;
         }
 
         header {
             background-color: #7f5efd;
-            padding: 24px;
+            padding: 18px 14px;
             text-align: center;
         }
 
@@ -33,21 +40,23 @@
             font-size: 20px;
             font-weight: 600;
             color: #ffffff;
+            line-height: 1.3;
         }
 
-        main {
-            padding: 28px 24px;
-            line-height: 1.6;
+        section {
+            padding: 20px 14px;
+            line-height: 1.55;
             font-size: 15px;
         }
 
-        main p {
-            margin: 0 0 14px;
+        section p {
+            margin: 0 0 12px;
+            word-wrap: break-word;
         }
 
         .otp-box {
-            margin: 20px 0;
-            padding: 16px;
+            margin: 16px 0;
+            padding: 12px 10px;
             background-color: #f3f4f6;
             border: 1px dashed #9ca3af;
             border-radius: 6px;
@@ -55,11 +64,13 @@
         }
 
         .otp-code {
-            font-size: 28px;
+            display: inline-block;
+            font-size: 26px;
             font-weight: 700;
-            letter-spacing: 6px;
+            letter-spacing: 5px;
             color: #111827;
             font-family: "Courier New", Courier, monospace;
+            word-break: break-all;
         }
 
         .expiry {
@@ -74,22 +85,61 @@
         }
 
         footer {
-            padding: 16px 24px;
+            padding: 12px 14px;
             background-color: #f9fafb;
             border-top: 1px solid #e5e7eb;
             text-align: center;
             font-size: 12px;
             color: #6b7280;
+            line-height: 1.45;
+        }
+
+        @media only screen and (max-width: 600px) {
+            body {
+                padding: 8px;
+            }
+
+            article {
+                border-radius: 6px;
+            }
+
+            header {
+                padding: 14px 10px;
+            }
+
+            header h1 {
+                font-size: 18px;
+            }
+
+            section {
+                padding: 14px 10px;
+                font-size: 14px;
+            }
+
+            .otp-box {
+                margin: 12px 0;
+                padding: 10px 6px;
+            }
+
+            .otp-code {
+                font-size: 22px;
+                letter-spacing: 3px;
+            }
+
+            footer {
+                padding: 10px;
+                font-size: 11px;
+            }
         }
     </style>
 </head>
 <body>
-<article class="card">
+<article>
     <header>
         <h1>Welcome to SpendKaro</h1>
     </header>
 
-    <main>
+    <section>
         <p>Hi <strong th:text="${username}">there</strong>,</p>
         <p>
             Thanks for signing up for SpendKaro. Use the one-time password (OTP) below to verify your email address:
@@ -105,7 +155,7 @@
         <p class="note">
             If you didn't request a SpendKaro account, you can safely ignore this email.
         </p>
-    </main>
+    </section>
 
     <footer>
         SpendKaro automated verification message — please do not reply.
