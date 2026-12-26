@@ -3,6 +3,7 @@ package com.spendkaro.income.service;
 import com.spendkaro.common.exception.resource.ResourceNotFoundException;
 import com.spendkaro.income.dto.CreateIncomeRequest;
 import com.spendkaro.income.dto.IncomeResponse;
+import com.spendkaro.income.dto.UpdateIncomeRequest;
 import com.spendkaro.income.entity.Income;
 import com.spendkaro.income.mapper.IncomeMapper;
 import com.spendkaro.income.repository.IncomeRepository;
@@ -36,22 +37,26 @@ public class IncomeService {
     @Transactional(readOnly = true)
     public List<IncomeResponse> getAllIncomes(String email) {
         User user = userRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("User not found"));
-
-        return incomeRepository.findAllByUserIdOrderByIncomeDateDesc(user.getId())
-                .stream()
-                .map(income -> new IncomeResponse(
-                        income.getId(),
-                        income.getSource(),
-                        income.getAmount(),
-                        income.getCategory(),
-                        income.getDescription(),
-                        income.getIncomeDate()
-                )).toList();
+        List<Income> incomes = incomeRepository.findAllByUserIdOrderByIncomeDateDesc(user.getId());
+        return incomeMapper.toResponse(incomes);
     }
 
     @Transactional(readOnly = true)
     public IncomeResponse getIncomeById(Long incomeId, String email) {
         Income income = incomeRepository.findByIdAndUser_Email(incomeId, email).orElseThrow(() -> new ResourceNotFoundException("Income not found"));
+        return incomeMapper.toResponse(income);
+    }
+
+    @Transactional
+    public IncomeResponse updateIncomeById(Long incomeId, UpdateIncomeRequest request, String email) {
+        Income income = incomeRepository.findByIdAndUser_Email(incomeId, email).orElseThrow(() -> new ResourceNotFoundException("Income not found"));
+
+        income.setSource(request.source());
+        income.setAmount(request.amount());
+        income.setCategory(request.category());
+        income.setDescription(request.description());
+        income.setIncomeDate(request.incomeDate());
+
         return incomeMapper.toResponse(income);
     }
 

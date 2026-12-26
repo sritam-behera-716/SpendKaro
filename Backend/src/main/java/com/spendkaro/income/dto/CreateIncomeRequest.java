@@ -12,6 +12,7 @@ public record CreateIncomeRequest(
         @Size(max = 100, message = "Source maximum length is 100")
         String source,
 
+        @NotNull(message = "Income amount is required")
         @DecimalMin(value = "0.01")
         @Digits(integer = 17, fraction = 2)
         @Positive(message = "Amount must be positive")
