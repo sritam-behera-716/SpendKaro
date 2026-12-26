@@ -36,7 +36,7 @@ public class Income extends BaseEntity {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", foreignKey = @ForeignKey(name = "fk_incomes_user") ,nullable = false)
+    @JoinColumn(name = "user_id", foreignKey = @ForeignKey(name = "fk_incomes_user"), nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
     private User user;
 

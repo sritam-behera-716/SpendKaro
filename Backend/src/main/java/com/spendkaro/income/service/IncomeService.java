@@ -33,7 +33,7 @@ public class IncomeService {
         return incomeMapper.toResponse(income);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public List<IncomeResponse> getAllIncomes(String email) {
         User user = userRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
@@ -48,4 +48,11 @@ public class IncomeService {
                         income.getIncomeDate()
                 )).toList();
     }
+
+    @Transactional(readOnly = true)
+    public IncomeResponse getIncomeById(Long incomeId, String email) {
+        Income income = incomeRepository.findByIdAndUser_Email(incomeId, email).orElseThrow(() -> new ResourceNotFoundException("Income not found"));
+        return incomeMapper.toResponse(income);
+    }
+
 }

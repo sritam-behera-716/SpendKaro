@@ -33,4 +33,10 @@ public class IncomeController {
         return ResponseEntity.ok(ResponseUtil.success("Incomes fetched successfully", response));
     }
 
+    @GetMapping("/{incomeId}")
+    public ResponseEntity<ApiResponse<IncomeResponse>> getIncomeOfUser(@PathVariable Long incomeId, Authentication authentication) {
+        IncomeResponse response = incomeService.getIncomeById(incomeId, authentication.getName());
+        return ResponseEntity.ok(ResponseUtil.success("Incomes fetched successfully", response));
+    }
+
 }
