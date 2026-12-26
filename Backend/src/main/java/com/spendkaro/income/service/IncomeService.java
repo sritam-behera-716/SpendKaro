@@ -60,4 +60,12 @@ public class IncomeService {
         return incomeMapper.toResponse(income);
     }
 
+    @Transactional
+    public void deleteIncomeById(Long incomeId, String email) {
+        long deletedCount = incomeRepository.deleteByIdAndUser_Email(incomeId, email);
+        if (deletedCount == 0) {
+            throw new ResourceNotFoundException("Income not found");
+        }
+    }
+
 }
