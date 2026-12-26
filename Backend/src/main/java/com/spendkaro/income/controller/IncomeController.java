@@ -4,6 +4,7 @@ import com.spendkaro.common.dto.ApiResponse;
 import com.spendkaro.common.util.ResponseUtil;
 import com.spendkaro.income.dto.CreateIncomeRequest;
 import com.spendkaro.income.dto.IncomeResponse;
+import com.spendkaro.income.dto.UpdateIncomeRequest;
 import com.spendkaro.income.service.IncomeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -36,7 +37,13 @@ public class IncomeController {
     @GetMapping("/{incomeId}")
     public ResponseEntity<ApiResponse<IncomeResponse>> getIncomeOfUser(@PathVariable Long incomeId, Authentication authentication) {
         IncomeResponse response = incomeService.getIncomeById(incomeId, authentication.getName());
-        return ResponseEntity.ok(ResponseUtil.success("Incomes fetched successfully", response));
+        return ResponseEntity.ok(ResponseUtil.success("Income fetched successfully", response));
+    }
+
+    @PutMapping("/{incomeId}")
+    public ResponseEntity<ApiResponse<IncomeResponse>> updateIncomeOfUser(@PathVariable Long incomeId, @Valid @RequestBody UpdateIncomeRequest request, Authentication authentication) {
+        IncomeResponse response = incomeService.updateIncomeById(incomeId, request, authentication.getName());
+        return ResponseEntity.ok(ResponseUtil.success("Income updated successfully", response));
     }
 
 }
