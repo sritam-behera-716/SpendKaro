@@ -46,4 +46,10 @@ public class IncomeController {
         return ResponseEntity.ok(ResponseUtil.success("Income updated successfully", response));
     }
 
+    @DeleteMapping("/{incomeId}")
+    public ResponseEntity<Object> deleteIncomeOfUser(@PathVariable Long incomeId, Authentication authentication) {
+        incomeService.deleteIncomeById(incomeId, authentication.getName());
+        return ResponseEntity.noContent().build();
+    }
+
 }
