@@ -1,0 +1,33 @@
+package com.spendkaro.income.service;
+
+import com.spendkaro.common.exception.resource.ResourceNotFoundException;
+import com.spendkaro.income.dto.CreateIncomeRequest;
+import com.spendkaro.income.dto.IncomeResponse;
+import com.spendkaro.income.entity.Income;
+import com.spendkaro.income.mapper.IncomeMapper;
+import com.spendkaro.income.repository.IncomeRepository;
+import com.spendkaro.user.entity.User;
+import com.spendkaro.user.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class IncomeService {
+
+    private final UserRepository userRepository;
+    private final IncomeRepository incomeRepository;
+    private final IncomeMapper incomeMapper;
+
+    @Transactional
+    public IncomeResponse createIncome(CreateIncomeRequest request, String email) {
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        Income income = incomeMapper.toEntity(request);
+        income.setUser(user);
+        incomeRepository.save(income);
+
+        return incomeMapper.toResponse(income);
+    }
+}
