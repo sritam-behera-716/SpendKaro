@@ -10,10 +10,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -26,6 +25,12 @@ public class IncomeController {
     public ResponseEntity<ApiResponse<IncomeResponse>> createIncome(@Valid @RequestBody CreateIncomeRequest request, Authentication authentication) {
         IncomeResponse response = incomeService.createIncome(request, authentication.getName());
         return ResponseEntity.status(HttpStatus.CREATED).body(ResponseUtil.success("Income created successfully", response));
+    }
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<IncomeResponse>>> getAllIncomesOfUser(Authentication authentication) {
+        List<IncomeResponse> response = incomeService.getAllIncomes(authentication.getName());
+        return ResponseEntity.ok(ResponseUtil.success("Incomes fetched successfully", response));
     }
 
 }

@@ -12,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class IncomeService {
@@ -29,5 +31,21 @@ public class IncomeService {
         incomeRepository.save(income);
 
         return incomeMapper.toResponse(income);
+    }
+
+    @Transactional
+    public List<IncomeResponse> getAllIncomes(String email) {
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        return incomeRepository.findAllByUserIdOrderByIncomeDateDesc(user.getId())
+                .stream()
+                .map(income -> new IncomeResponse(
+                        income.getId(),
+                        income.getSource(),
+                        income.getAmount(),
+                        income.getCategory(),
+                        income.getDescription(),
+                        income.getIncomeDate()
+                )).toList();
     }
 }
