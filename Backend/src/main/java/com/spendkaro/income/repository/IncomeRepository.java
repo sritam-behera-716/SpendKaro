@@ -15,9 +15,9 @@ public interface IncomeRepository extends JpaRepository<Income, Long> {
     List<Income> findAllByUserIdOrderByIncomeDateDesc(Long id);
 
     @Query("""
-        SELECT COALESCE(SUM(i.amount), 0)
-        FROM Income i WHERE i.user.id = :userId
-    """)
+                SELECT COALESCE(SUM(i.amount), 0)
+                FROM Income i WHERE i.user.id = :userId
+            """)
     BigDecimal getTotalIncomesByUserId(@Param("userId") Long userId);
 
     long deleteByIdAndUser_Email(Long incomeId, String email);

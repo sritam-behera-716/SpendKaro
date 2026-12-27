@@ -4,6 +4,7 @@ import com.spendkaro.common.dto.ApiResponse;
 import com.spendkaro.common.util.ResponseUtil;
 import com.spendkaro.expense.dto.CreateExpenseRequest;
 import com.spendkaro.expense.dto.ExpenseResponse;
+import com.spendkaro.expense.dto.UpdateExpenseRequest;
 import com.spendkaro.expense.service.ExpenseService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -38,8 +39,14 @@ public class ExpenseController {
 
     @GetMapping("/{expenseId}")
     public ResponseEntity<ApiResponse<ExpenseResponse>> getExpenseOfUser(@PathVariable Long expenseId, Authentication authentication) {
-        ExpenseResponse response = expenseService.getIncomeById(expenseId, authentication.getName());
+        ExpenseResponse response = expenseService.getExpenseById(expenseId, authentication.getName());
         return ResponseEntity.ok(ResponseUtil.success("Expense fetched successfully", response));
+    }
+
+    @PutMapping("/{expenseId}")
+    public ResponseEntity<ApiResponse<ExpenseResponse>> updateExpenseOfUser(@PathVariable Long expenseId, @Valid @RequestBody UpdateExpenseRequest request, Authentication authentication) {
+        ExpenseResponse response = expenseService.updateExpenseById(expenseId, request, authentication.getName());
+        return ResponseEntity.ok(ResponseUtil.success("Expense updated successfully", response));
     }
 
 }
