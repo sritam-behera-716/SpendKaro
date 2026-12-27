@@ -11,6 +11,8 @@ import com.spendkaro.expense.repository.ExpenseRepository;
 import com.spendkaro.user.entity.User;
 import com.spendkaro.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,5 +42,10 @@ public class ExpenseService {
         expenseRepository.save(expense);
 
         return expenseMapper.toResponse(expense);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ExpenseResponse> getAllExpenses(String email, Pageable pageable) {
+        return expenseRepository.findAllByUser_Email(email, pageable).map(expenseMapper::toResponse);
     }
 }
