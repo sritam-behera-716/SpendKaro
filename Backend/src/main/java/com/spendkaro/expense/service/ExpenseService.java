@@ -78,4 +78,12 @@ public class ExpenseService {
 
         return expenseMapper.toResponse(expense);
     }
+
+    @Transactional
+    public void deleteIncomeById(Long expenseId, String email) {
+        long deletedCount = expenseRepository.deleteByIdAndUser_Email(expenseId, email);
+        if (deletedCount == 0) {
+            throw new ResourceNotFoundException("Expense not found");
+        }
+    }
 }
