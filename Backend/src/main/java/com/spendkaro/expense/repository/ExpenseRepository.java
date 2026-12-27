@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 public interface ExpenseRepository extends JpaRepository<Expense, Long> {
     @Query("""
@@ -16,4 +17,6 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
     BigDecimal getTotalExpensesByUserId(Long userId);
 
     Page<Expense> findAllByUser_Email(String email, Pageable pageable);
+
+    Optional<Expense> findByIdAndUser_Email(Long incomeId, String email);
 }

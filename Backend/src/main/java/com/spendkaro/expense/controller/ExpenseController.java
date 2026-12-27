@@ -36,4 +36,10 @@ public class ExpenseController {
         return ResponseEntity.ok(ResponseUtil.success("Expenses fetched successfully", expenses));
     }
 
+    @GetMapping("/{expenseId}")
+    public ResponseEntity<ApiResponse<ExpenseResponse>> getExpenseOfUser(@PathVariable Long expenseId, Authentication authentication) {
+        ExpenseResponse response = expenseService.getIncomeById(expenseId, authentication.getName());
+        return ResponseEntity.ok(ResponseUtil.success("Expense fetched successfully", response));
+    }
+
 }

@@ -48,4 +48,10 @@ public class ExpenseService {
     public Page<ExpenseResponse> getAllExpenses(String email, Pageable pageable) {
         return expenseRepository.findAllByUser_Email(email, pageable).map(expenseMapper::toResponse);
     }
+
+    @Transactional(readOnly = true)
+    public ExpenseResponse getIncomeById(Long expenseId, String email) {
+        Expense expense = expenseRepository.findByIdAndUser_Email(expenseId, email).orElseThrow(() -> new ResourceNotFoundException("Expense not found"));
+        return expenseMapper.toResponse(expense);
+    }
 }
