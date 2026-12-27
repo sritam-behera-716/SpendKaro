@@ -7,13 +7,14 @@ import com.spendkaro.expense.dto.ExpenseResponse;
 import com.spendkaro.expense.service.ExpenseService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -26,6 +27,13 @@ public class ExpenseController {
     public ResponseEntity<ApiResponse<ExpenseResponse>> createExpense(@Valid @RequestBody CreateExpenseRequest request, Authentication authentication) {
         ExpenseResponse response = expenseService.createExpense(request, authentication.getName());
         return ResponseEntity.status(HttpStatus.CREATED).body(ResponseUtil.success("Expense created successfully", response));
+    }
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<Page<ExpenseResponse>>> getAllExpensesOfUser(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size, Authentication authentication) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "expenseDate"));
+        Page<ExpenseResponse> expenses = expenseService.getAllExpenses(authentication.getName(), pageable);
+        return ResponseEntity.ok(ResponseUtil.success("Expenses fetched successfully", expenses));
     }
 
 }
