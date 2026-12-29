@@ -11,7 +11,6 @@ import com.spendkaro.expense.mapper.ExpenseMapper;
 import com.spendkaro.expense.repository.ExpenseRepository;
 import com.spendkaro.user.entity.User;
 import com.spendkaro.user.repository.UserRepository;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -31,7 +30,7 @@ public class ExpenseService {
 
     @Transactional
     public ExpenseResponse createExpense(CreateExpenseRequest request, String email) {
-        User user = userRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        User user = getUser(email);
         Expense expense = expenseMapper.toEntity(request);
 
         BigDecimal availableBalance = balanceService.getAvailableBalance(user.getId());
@@ -58,9 +57,9 @@ public class ExpenseService {
     }
 
     @Transactional
-    public ExpenseResponse updateExpenseById(Long expenseId, @Valid UpdateExpenseRequest request, String email) {
-        User user = userRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("User not found"));
-        Expense expense = expenseRepository.findByIdAndUser_Email(expenseId, email).orElseThrow(() -> new ResourceNotFoundException("Expense not found"));
+    public ExpenseResponse updateExpenseById(Long expenseId, UpdateExpenseRequest request, String email) {
+        User user = getUser(email);
+        Expense expense = getExpense(expenseId, email);
 
         if (request.amount().compareTo(expense.getAmount()) > 0) {
             BigDecimal increasedAmount = request.amount().subtract(expense.getAmount());
@@ -80,10 +79,18 @@ public class ExpenseService {
     }
 
     @Transactional
-    public void deleteIncomeById(Long expenseId, String email) {
-        long deletedCount = expenseRepository.deleteByIdAndUser_Email(expenseId, email);
-        if (deletedCount == 0) {
-            throw new ResourceNotFoundException("Expense not found");
-        }
+    public void deleteExpenseById(Long expenseId, String email) {
+        getUser(email);
+        Expense expense = getExpense(expenseId, email);
+        expenseRepository.delete(expense);
     }
+
+    private User getUser(String email) {
+        return userRepository.findByEmailForUpdate(email).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+    }
+
+    private Expense getExpense(Long expenseId, String email) {
+        return expenseRepository.findByIdAndUser_Email(expenseId, email).orElseThrow(() -> new ResourceNotFoundException("Expense not found"));
+    }
+
 }
