@@ -10,10 +10,10 @@ import com.spendkaro.income.repository.IncomeRepository;
 import com.spendkaro.user.entity.User;
 import com.spendkaro.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -35,10 +35,8 @@ public class IncomeService {
     }
 
     @Transactional(readOnly = true)
-    public List<IncomeResponse> getAllIncomes(String email) {
-        User user = userRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("User not found"));
-        List<Income> incomes = incomeRepository.findAllByUserIdOrderByIncomeDateDesc(user.getId());
-        return incomeMapper.toResponse(incomes);
+    public Page<IncomeResponse> getAllIncomes(String email, Pageable pageable) {
+        return incomeRepository.findAllByUser_Email(email, pageable).map(incomeMapper::toResponse);
     }
 
     @Transactional(readOnly = true)
