@@ -1,6 +1,7 @@
 package com.spendkaro.common.exception;
 
 import com.spendkaro.common.dto.ApiResponse;
+import com.spendkaro.common.exception.balance.InsufficientBalanceException;
 import com.spendkaro.common.exception.otp.InvalidOtpException;
 import com.spendkaro.common.exception.otp.MaxAttemptReachedException;
 import com.spendkaro.common.exception.otp.OtpExpiredException;
@@ -74,6 +75,12 @@ public class GlobalExceptionHandler {
     // Handle maximum attempt reached
     @ExceptionHandler(MaxAttemptReachedException.class)
     public ResponseEntity<ApiResponse<Void>> handleMaxAttemptReachedException(InvalidOtpException e) {
+        return ResponseEntity.badRequest().body(ResponseUtil.error(e.getMessage()));
+    }
+
+    // Handle insufficient balance
+    @ExceptionHandler(InsufficientBalanceException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInsufficientBalanceException(InsufficientBalanceException e) {
         return ResponseEntity.badRequest().body(ResponseUtil.error(e.getMessage()));
     }
 
