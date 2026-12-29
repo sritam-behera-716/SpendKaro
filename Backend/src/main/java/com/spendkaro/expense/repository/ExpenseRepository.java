@@ -18,7 +18,5 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 
     Page<Expense> findAllByUser_Email(String email, Pageable pageable);
 
-    Optional<Expense> findByIdAndUser_Email(Long incomeId, String email);
-
-    long deleteByIdAndUser_Email(Long expenseId, String email);
+    Optional<Expense> findByIdAndUser_Email(Long expenseId, String email);
 }

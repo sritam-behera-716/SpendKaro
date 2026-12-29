@@ -50,8 +50,8 @@ public class ExpenseController {
     }
 
     @DeleteMapping("/{expenseId}")
-    public ResponseEntity<Object> deleteIncomeOfUser(@PathVariable Long expenseId, Authentication authentication) {
-        expenseService.deleteIncomeById(expenseId, authentication.getName());
+    public ResponseEntity<Object> deleteExpenseOfUser(@PathVariable Long expenseId, Authentication authentication) {
+        expenseService.deleteExpenseById(expenseId, authentication.getName());
         return ResponseEntity.noContent().build();
     }
 
