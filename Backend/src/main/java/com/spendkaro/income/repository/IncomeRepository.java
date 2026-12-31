@@ -20,6 +20,4 @@ public interface IncomeRepository extends JpaRepository<Income, Long> {
                 FROM Income i WHERE i.user.id = :userId
             """)
     BigDecimal getTotalIncomesByUserId(@Param("userId") Long userId);
-
-    long deleteByIdAndUser_Email(Long incomeId, String email);
 }
