@@ -6,7 +6,9 @@ import com.spendkaro.common.exception.otp.InvalidOtpException;
 import com.spendkaro.common.exception.otp.MaxAttemptReachedException;
 import com.spendkaro.common.exception.otp.OtpExpiredException;
 import com.spendkaro.common.exception.resource.ResourceConflictException;
+import com.spendkaro.common.exception.resource.ResourceDeleteException;
 import com.spendkaro.common.exception.resource.ResourceNotFoundException;
+import com.spendkaro.common.exception.resource.ResourceUpdateException;
 import com.spendkaro.common.exception.user.EmailAlreadyVerifiedException;
 import com.spendkaro.common.util.ResponseUtil;
 import org.springframework.http.HttpStatus;
@@ -44,7 +46,7 @@ public class GlobalExceptionHandler {
 
     // Handle resource conflict
     @ExceptionHandler(ResourceConflictException.class)
-    public ResponseEntity<ApiResponse<Void>> handleEmailAlreadyExists(ResourceConflictException e) {
+    public ResponseEntity<ApiResponse<Void>> handleResourceConflictException(ResourceConflictException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(ResponseUtil.error(e.getMessage()));
     }
 
@@ -81,6 +83,18 @@ public class GlobalExceptionHandler {
     // Handle insufficient balance
     @ExceptionHandler(InsufficientBalanceException.class)
     public ResponseEntity<ApiResponse<Void>> handleInsufficientBalanceException(InsufficientBalanceException e) {
+        return ResponseEntity.badRequest().body(ResponseUtil.error(e.getMessage()));
+    }
+
+    // Handle resource update
+    @ExceptionHandler(ResourceUpdateException.class)
+    public ResponseEntity<ApiResponse<Void>> handleResourceUpdateException(ResourceUpdateException e) {
+        return ResponseEntity.badRequest().body(ResponseUtil.error(e.getMessage()));
+    }
+
+    // Handle resource delete
+    @ExceptionHandler(ResourceDeleteException.class)
+    public ResponseEntity<ApiResponse<Void>> handleResourceDeleteException(ResourceDeleteException e) {
         return ResponseEntity.badRequest().body(ResponseUtil.error(e.getMessage()));
     }
 
