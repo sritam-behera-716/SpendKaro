@@ -11,9 +11,11 @@ import com.spendkaro.common.exception.resource.ResourceNotFoundException;
 import com.spendkaro.common.exception.resource.ResourceUpdateException;
 import com.spendkaro.common.exception.user.EmailAlreadyVerifiedException;
 import com.spendkaro.common.util.ResponseUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -21,12 +23,26 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     // Handle other exceptions
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleUnreadableMessage(Exception e) {
+        log.error("Error: {}", e.getMessage());
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ResponseUtil.error("Something went wrong. Please try again later."));
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ApiResponse<Void>> handleBadCredentials(BadCredentialsException e) {
+        log.warn("Authentication failed: {}", e.getMessage());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ResponseUtil.error("Invalid email or password"));
+    }
+
+    // Handle known bad-request style errors not covered by a specific handler
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiResponse<Void>> handleIllegalArgument(IllegalArgumentException e) {
         return ResponseEntity.badRequest().body(ResponseUtil.error(e.getMessage()));
     }
 
@@ -76,7 +92,7 @@ public class GlobalExceptionHandler {
 
     // Handle maximum attempt reached
     @ExceptionHandler(MaxAttemptReachedException.class)
-    public ResponseEntity<ApiResponse<Void>> handleMaxAttemptReachedException(InvalidOtpException e) {
+    public ResponseEntity<ApiResponse<Void>> handleMaxAttemptReachedException(MaxAttemptReachedException e) {
         return ResponseEntity.badRequest().body(ResponseUtil.error(e.getMessage()));
     }
 

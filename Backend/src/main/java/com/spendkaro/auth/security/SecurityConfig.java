@@ -1,9 +1,11 @@
 package com.spendkaro.auth.security;
 
 import com.spendkaro.auth.service.CustomUserDetailsService;
+import com.spendkaro.common.util.SecurityResponseWriter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -20,6 +22,7 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final CustomUserDetailsService customUserDetailsService;
+    private final SecurityResponseWriter responseWriter;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -40,6 +43,9 @@ public class SecurityConfig {
                         auth.requestMatchers("/").permitAll()
                                 .requestMatchers("/auth/register", "/auth/verify-email", "/auth/resend-otp", "/auth/login").permitAll()
                                 .anyRequest().authenticated()
+                ).exceptionHandling(exception -> exception
+                        .authenticationEntryPoint((request, response, ex) -> responseWriter.write(response, HttpStatus.UNAUTHORIZED, "Authentication required"))
+                        .accessDeniedHandler((request, response, ex) -> responseWriter.write(response, HttpStatus.FORBIDDEN, "You don't have permission to access this resource"))
                 );
         http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
