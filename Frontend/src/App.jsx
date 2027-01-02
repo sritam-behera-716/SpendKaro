@@ -1,5 +1,10 @@
-const App = () => {
-  return <div>App</div>;
-};
+import { MotionConfig } from "framer-motion";
+import AppRoute from "./routes/AppRoute";
 
-export default App;
+export default function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <AppRoute />
+    </MotionConfig>
+  );
+}
